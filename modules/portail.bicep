@@ -7,7 +7,7 @@ param tags object
 // Créer le plan Standard, premier niveau doté d'emplacements
 resource plan 'Microsoft.Web/serverfarms@2024-11-01' = {
   name: 'asp-${nom}'
-  location: 'francecentral'
+  location: 'italynorth'
   tags: tags
   sku: { name: sku }
 }
@@ -15,7 +15,7 @@ resource plan 'Microsoft.Web/serverfarms@2024-11-01' = {
 // Créer l'application et son emplacement de préproduction
 resource app 'Microsoft.Web/sites@2024-11-01' = {
   name: nom
-  location: 'francecentral'
+  location: 'italynorth'
   tags: tags
   identity: { type: 'SystemAssigned' }
   properties: { serverFarmId: plan.id, httpsOnly: true }
@@ -23,7 +23,7 @@ resource app 'Microsoft.Web/sites@2024-11-01' = {
 resource staging 'Microsoft.Web/sites/slots@2024-11-01' = {
   parent: app
   name: 'staging'
-  location: 'francecentral'
+  location: 'italynorth'
   tags: tags
   identity: { type: 'SystemAssigned' }
   properties: { serverFarmId: plan.id, httpsOnly: true }
