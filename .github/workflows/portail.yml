@@ -1,0 +1,52 @@
+name: portail-b2b
+on:
+  push:
+    branches: [main]
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  apercu:
+    runs-on: ubuntu-latest
+    environment: lab-apercu
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      # Afficher les changements prévus, sans rien déployer
+      - uses: azure/bicep-deploy@v2
+        with:
+          type: deployment
+          operation: whatIf
+          scope: resourceGroup
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          resource-group-name: rg-a2i-lab-frc
+          template-file: ./main.bicep
+          parameters-file: ./lab.bicepparam
+  deployer:
+    needs: apercu
+    runs-on: ubuntu-latest
+    environment: lab
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      # Déployer en pile, après l'approbation de l'environnement
+      - uses: azure/bicep-deploy@v2
+        with:
+          type: deploymentStack
+          operation: create
+          name: stack-a2i-lab-portail
+          scope: resourceGroup
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          resource-group-name: rg-a2i-lab-frc
+          template-file: ./main.bicep
+          parameters-file: ./lab.bicepparam
+          action-on-unmanage-resources: delete
+          deny-settings-mode: denyDelete
